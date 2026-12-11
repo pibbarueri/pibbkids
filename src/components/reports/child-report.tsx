@@ -15,6 +15,10 @@ const LESSON_TYPE_LABELS: Record<string, string> = {
 // before the report and some browsers ignored it, so the page rule ships with the report.
 export const CHILD_REPORT_PAGE_CSS = "@page { size: A4 landscape; margin: 8mm; }";
 
+// The bulk export prints two children per portrait sheet, one per half, to cut in the
+// middle. Each half is A5 landscape; the margins live on the halves, not the page.
+export const HALF_PAGE_REPORT_CSS = "@page { size: A4 portrait; margin: 0; }";
+
 function formatDay(key: string) {
   return new Date(`${key}T12:00:00Z`).toLocaleDateString("pt-BR", { day: "2-digit", month: "long", timeZone: "UTC" });
 }
@@ -33,20 +37,27 @@ function lessonLabel(plan: ReportBlock["plan"]) {
  */
 export function ChildReport({
   data,
+  paper = "landscape",
   prev,
   next,
   semesterSelect,
 }: {
   data: ChildReportData;
+  /** "landscape": a full A4 landscape page. "half": half of a portrait A4 sheet. */
+  paper?: "landscape" | "half";
   prev?: React.ReactNode;
   next?: React.ReactNode;
   semesterSelect?: React.ReactNode;
 }) {
   const { child, days, blockCount, total, present, percent, perDay } = data;
   const [semYear, semHalf] = data.semester.split("-");
-  // On paper the whole semester goes on one landscape page: more lessons, more columns.
-  // 52 is the worst case (26 Sundays, EBD and Culto). A day card spans `perDay` columns.
-  const blockColumns = blockCount <= 20 ? 5 : blockCount <= 30 ? 6 : blockCount <= 42 ? 7 : 8;
+  // On paper the whole semester goes on one page (or half sheet): more lessons, more
+  // columns. 52 is the worst case (26 Sundays, EBD and Culto). A day card spans `perDay`
+  // columns. The half sheet is about 70% as wide, so it gets fewer columns.
+  const blockColumns =
+    paper === "half"
+      ? blockCount <= 40 ? 6 : 8
+      : blockCount <= 20 ? 5 : blockCount <= 30 ? 6 : blockCount <= 42 ? 7 : 8;
   const printColumns = Math.max(1, Math.round(blockColumns / perDay));
 
   return (
