@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Role } from "@prisma/client";
 import { auth } from "@/lib/auth";
-import { canManage, canViewAttendanceOverview } from "@/lib/permissions";
+import { canManage, canViewAttendanceOverview, canViewSemesterOverview } from "@/lib/permissions";
 import { BookOpen, CalendarDays, ClipboardCheck, Library, Users, type LucideIcon } from "lucide-react";
 
 type Report = {
@@ -27,7 +27,7 @@ const REPORTS: Report[] = [
     label: "Escalas",
     description: "Visão semestral da escala",
     icon: CalendarDays,
-    canAccess: canManage,
+    canAccess: canViewSemesterOverview,
   },
   {
     href: "/reports/attendance",
@@ -41,7 +41,7 @@ const REPORTS: Report[] = [
     label: "Aulas",
     description: "Visão semestral das aulas",
     icon: BookOpen,
-    canAccess: canManage,
+    canAccess: canViewSemesterOverview,
   },
   {
     href: "/reports/journals",

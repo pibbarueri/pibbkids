@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { canManage } from "@/lib/permissions";
+import { canViewSemesterOverview } from "@/lib/permissions";
 import { sortClasses } from "@/lib/classes";
 import { OverviewClient } from "./overview-client";
 import { sundaysBetween, today as getToday, utcDate } from "@/lib/dates";
@@ -11,7 +11,7 @@ export default async function ScheduleOverviewPage() {
   const session = await auth();
   if (!session) redirect("/login");
   const role = session.user.role;
-  if (!canManage(role)) redirect("/dashboard");
+  if (!canViewSemesterOverview(role)) redirect("/dashboard");
 
   const now = getToday();
   const year = now.getUTCFullYear();
