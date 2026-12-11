@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { Link2, Pencil, RefreshCw, UserCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -83,20 +84,27 @@ export function VisitorDetailClient({
     if (res.ok) {
       setEditing(false);
       router.refresh();
+    } else {
+      toast.error("Não foi possível salvar. Tente de novo.");
     }
   }
 
   async function link(childId: string) {
     setLinkSaving(true);
-    const res = await fetch(`/api/visitors/${child.id}/link`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ childId }),
-    });
-    setLinkSaving(false);
-    if (res.ok) {
+    try {
+      const res = await fetch(`/api/visitors/${child.id}/link`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ childId }),
+      });
+      if (!res.ok) throw new Error(String(res.status));
       setLinking(false);
+      toast.success("Visitante vinculado");
       router.refresh();
+    } catch {
+      toast.error("Não foi possível vincular. Tente de novo.");
+    } finally {
+      setLinkSaving(false);
     }
   }
 
@@ -112,6 +120,8 @@ export function VisitorDetailClient({
       setMerging(false);
       setSelected(new Set());
       router.refresh();
+    } else {
+      toast.error("Não foi possível juntar. Tente de novo.");
     }
   }
 
