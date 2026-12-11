@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
  * ancestor carries `.print-landscape`. "Save as PDF" in that dialog is the actual export;
  * this button just opens it. `.no-print` hides the button itself from the printout.
  */
-export function ExportPdfButton({ className }: { className?: string }) {
+export function ExportPdfButton({ className }: { className?: string; fileName?: string }) {
   return (
     <Button
       size="icon"
