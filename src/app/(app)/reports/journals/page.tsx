@@ -76,7 +76,7 @@ export default async function JournalsReportPage() {
   return (
     <div className="p-4 pb-24 space-y-4 print-landscape">
       <JournalsReportClient rows={rows} classes={sortedClasses} seriesLabels={SERIES_LABELS} usageLabels={USAGE_LABELS} />
-      <ExportPdfButton />
+      <ExportPdfButton fileName="Revistas" />
     </div>
   );
 }
