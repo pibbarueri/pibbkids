@@ -26,7 +26,8 @@ export default async function OverviewPage() {
   const now = new Date();
   const year = now.getFullYear();
   const semester = now.getMonth() < 6 ? 1 : 2;
-  const start = semester === 1 ? new Date(year, 0, 1) : new Date(year, 6, 1);
+  // January and July are vacation months with no lessons, so the tables start in February and August.
+  const start = semester === 1 ? new Date(year, 1, 1) : new Date(year, 7, 1);
   const end = semester === 1 ? new Date(year, 5, 30) : new Date(year, 11, 31);
   const sundays = sundaysInRange(start, end);
 
