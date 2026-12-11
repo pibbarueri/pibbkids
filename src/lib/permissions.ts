@@ -44,6 +44,11 @@ export function canViewAttendanceOverview(role: Role) {
   return ([Role.ADMIN, Role.COORDINATOR, Role.TEACHER] as Role[]).includes(role);
 }
 
+// Read-only semester tables of Escalas and Aulas under Relatórios.
+export function canViewSemesterOverview(role: Role) {
+  return canManage(role) || role === Role.TEACHER;
+}
+
 // Occurrence reports: any non-management staff can file one; only ADMIN/COORDINATOR
 // see and resolve them (leadership doesn't file reports, it reviews them).
 export function canReportOccurrence(role: Role) {

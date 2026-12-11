@@ -8,6 +8,10 @@ import { GenerateReportsDialog } from "./generate-reports-dialog";
 import { sortClasses } from "@/lib/classes";
 import { AttendanceReportTabs } from "./attendance-report-tabs";
 import { dayKey } from "@/lib/dates";
+import Link from "next/link";
+import { Trophy } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { ExportPdfButton } from "@/components/reports/export-pdf-button";
 
 function sundaysInRange(start: Date, end: Date): Date[] {
@@ -54,6 +58,12 @@ export default async function AttendanceReportPage() {
 
   return (
     <div className="p-4 print-portrait space-y-4">
+      {canExportChildren && (
+        <Link href="/reports/attendance/ranking" className={cn(buttonVariants({ variant: "outline" }), "w-full h-11 no-print")}>
+          <Trophy className="h-4 w-4" />
+          Ranking de Presença
+        </Link>
+      )}
       {canExportChildren && (
         <GenerateReportsDialog
           childList={childList.map((c) => ({ id: c.id, name: c.name, classGroupId: c.classGroupId, className: c.className }))}
