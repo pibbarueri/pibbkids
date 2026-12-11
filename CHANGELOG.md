@@ -9,6 +9,12 @@ depois do merge que fecha uma leva de mudanças. Não é 1 tag por PR. O push da
 deploy de produção (`.github/workflows/deploy.yml`), então a seção da versão precisa estar
 aqui antes da tag sair.
 
+## v1.10.1 - 2026-12-11
+- Relatórios > Presença: o botão "Gerar relatórios" monta os relatórios de presença de várias crianças de uma vez.
+  Escolha o semestre e as crianças (ou todas). Sai uma folha para cada duas crianças, com uma linha no meio pra recortar.
+- Relatórios > Presença: o botão "Ranking de Presença" mostra as crianças que mais frequentaram as aulas no semestre.
+  Tem abas para EBD, Culto e Ambos, com a porcentagem e o número de aulas de cada criança.
+
 ## v1.9.0 - 2026-11-09
 - Relatório da criança: no detalhe da criança, o botão "Relatório" mostra as aulas  e a frequencia
   Professores podem deixar uma nota por aula para cada criança. Dá pra imprimir o semestre inteiro em uma página (para entregar para cada pai no fim do semestre)
