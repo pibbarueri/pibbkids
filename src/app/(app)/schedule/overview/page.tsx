@@ -16,7 +16,8 @@ export default async function ScheduleOverviewPage() {
   const now = getToday();
   const year = now.getUTCFullYear();
   const semester = now.getUTCMonth() < 6 ? 1 : 2;
-  const start = semester === 1 ? utcDate(year, 0, 1) : utcDate(year, 6, 1);
+  // January and July are vacation months with no lessons, so the tables start in February and August.
+  const start = semester === 1 ? utcDate(year, 1, 1) : utcDate(year, 7, 1);
   const end = semester === 1 ? utcDate(year, 5, 30) : utcDate(year, 11, 31);
   const sundays = sundaysBetween(start, end);
 
