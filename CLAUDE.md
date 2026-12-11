@@ -146,6 +146,21 @@ INSERT INTO material_categories (id, name, sort_order) VALUES ('livros', 'Livros
 `Material.categoryId` é nullable — material cadastrado antes das categorias aparece como
 "Sem categoria" até alguém editar.
 
+## Exportar PDF
+
+O botão laranja de compartilhar dos relatórios (`src/components/reports/export-pdf-button.tsx`)
+chama `window.print()` no navegador. No app instalado na tela inicial do iPhone o iOS ignora
+`window.print()`, então ali o botão manda a página (HTML da tela, sem scripts, gzip) pra
+`POST /api/pdf`, que imprime com Chromium headless (`src/lib/pdf.ts`) e devolve o PDF pro
+menu de compartilhar.
+
+Na Vercel o Chromium vem de `@sparticuz/chromium`. Local não existe esse binário: instalar um
+e apontar `CHROME_EXECUTABLE_PATH` no `.env`:
+
+```bash
+npx @puppeteer/browsers install chrome-headless-shell@stable --path ~/.cache/puppeteer
+```
+
 ## Testes manuais / contas
 
 Pra forçar re-login após trocar role de um usuário via script (JWT cacheia a role no login,

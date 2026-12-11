@@ -43,7 +43,7 @@ export default async function ScheduleOverviewPage() {
         classes={sortClasses(classes)}
         sundays={sundays.map((d) => d.toISOString())}
       />
-      <ExportPdfButton />
+      <ExportPdfButton fileName="Escala semestral" />
     </div>
   );
 }

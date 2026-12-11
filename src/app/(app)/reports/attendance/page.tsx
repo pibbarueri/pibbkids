@@ -68,7 +68,7 @@ export default async function AttendanceReportPage() {
         sundays={sundays.map((d) => d.toISOString())}
         semesterLabel={`${semester}º semestre ${year}`}
       />
-      <ExportPdfButton />
+      <ExportPdfButton fileName="Presença" />
     </div>
   );
 }
