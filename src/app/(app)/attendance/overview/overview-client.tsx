@@ -43,7 +43,7 @@ export function OverviewClient({
   }
 
   return (
-    <div className="overflow-auto border rounded-lg max-h-[70vh]">
+    <div className="overflow-auto border rounded-lg max-h-[70vh] print:w-fit">
       <table className="text-sm w-max">
         <thead>
           <tr className="bg-muted/50">

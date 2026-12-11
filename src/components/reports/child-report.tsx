@@ -53,12 +53,16 @@ export function ChildReport({
   const [semYear, semHalf] = data.semester.split("-");
   // On paper the whole semester goes on one page (or half sheet): more lessons, more
   // columns. 52 is the worst case (26 Sundays, EBD and Culto). A day card spans `perDay`
-  // columns. The half sheet is about 70% as wide, so it gets fewer columns.
+  // columns. The half sheet is about 70% as wide and holds six rows of days: three
+  // Sundays per row up to 18, four beyond (a full semester has 21 or 22, January and July
+  // have no lessons).
   const blockColumns =
     paper === "half"
-      ? blockCount <= 40 ? 6 : 8
+      ? perDay === 1 || days.length <= 18 ? 6 : 8
       : blockCount <= 20 ? 5 : blockCount <= 30 ? 6 : blockCount <= 42 ? 7 : 8;
   const printColumns = Math.max(1, Math.round(blockColumns / perDay));
+  // Six rows only fit the half sheet with less space between them.
+  const compact = paper === "half" && Math.ceil(days.length / printColumns) >= 6;
 
   return (
     <div className="space-y-4 print:space-y-2 [print-color-adjust:exact] [-webkit-print-color-adjust:exact]">
@@ -88,19 +92,22 @@ export function ChildReport({
       )}
 
       <div
-        className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-x-3 gap-y-4 print:gap-x-2 print:gap-y-1.5 print:grid-cols-[repeat(var(--print-cols),minmax(0,1fr))]"
+        className={cn(
+          "grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-x-3 gap-y-4 print:gap-x-3 print:grid-cols-[repeat(var(--print-cols),minmax(0,1fr))]",
+          compact ? "print:gap-y-1.5" : "print:gap-y-2.5"
+        )}
         style={{ "--print-cols": printColumns } as React.CSSProperties}
       >
         {days.map((d) => (
-          <div key={d.day} className="space-y-1.5 break-inside-avoid print:space-y-0.5">
-            <p className="text-sm font-semibold px-1 print:text-[7pt] print:px-0.5">{formatDay(d.day)}</p>
+          <div key={d.day} className={cn("space-y-1.5 break-inside-avoid", compact ? "print:space-y-0.5" : "print:space-y-1")}>
+            <p className="text-sm font-semibold px-1 print:text-[7pt] print:px-1">{formatDay(d.day)}</p>
             {/* On screen EBD sits above Culto; on paper they go side by side to fit one page. */}
-            <div className={cn("grid grid-cols-1 gap-2 print:gap-1", perDay === 2 && "print:grid-cols-2")}>
+            <div className={cn("grid grid-cols-1 gap-2 print:gap-1.5", perDay === 2 && "print:grid-cols-2")}>
               {d.blocks.map((b) => (
                 <div
                   key={b.key}
                   className={cn(
-                    "p-2 border rounded-md space-y-1 min-w-0 print:border-0 print:p-1 print:space-y-0.5 [print-color-adjust:exact] [-webkit-print-color-adjust:exact]",
+                    "p-2 border rounded-md space-y-1 min-w-0 print:border-0 print:px-2 print:py-1.5 print:space-y-1 [print-color-adjust:exact] [-webkit-print-color-adjust:exact]",
                     perDay === 2 && (b.type === "EBD" ? "print:col-start-1" : "print:col-start-2"),
                     b.noClass
                       ? "bg-muted-foreground/15 border-muted-foreground/30"
@@ -122,13 +129,13 @@ export function ChildReport({
                   </div>
                   {b.noClass ? (
                     b.plan?.observations && (
-                      <p className="text-sm whitespace-pre-wrap wrap-anywhere line-clamp-3 print:text-[7pt] print:leading-tight">
+                      <p className="text-sm whitespace-pre-wrap wrap-anywhere line-clamp-3 print:text-[7pt] print:leading-snug">
                         {b.plan.observations}
                       </p>
                     )
                   ) : (
                     <>
-                      <p className="text-sm wrap-anywhere line-clamp-2 print:text-[7pt] print:leading-tight">{lessonLabel(b.plan)}</p>
+                      <p className="text-sm wrap-anywhere line-clamp-2 print:line-clamp-3 print:text-[7pt] print:leading-snug">{lessonLabel(b.plan)}</p>
                       <LessonNote childId={child.id} date={b.day} type={b.type} initialNote={b.note} />
                     </>
                   )}

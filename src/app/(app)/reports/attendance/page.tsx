@@ -53,7 +53,7 @@ export default async function AttendanceReportPage() {
   ]);
 
   return (
-    <div className="p-4 print-landscape space-y-4">
+    <div className="p-4 print-portrait space-y-4">
       {canExportChildren && (
         <GenerateReportsDialog
           childList={childList.map((c) => ({ id: c.id, name: c.name, classGroupId: c.classGroupId, className: c.className }))}

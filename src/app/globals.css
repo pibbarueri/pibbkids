@@ -151,6 +151,16 @@
   page: report-landscape;
 }
 
+/* Same as .print-landscape, for the tables that fit better upright (Presença). */
+@page report-portrait {
+  size: portrait;
+  margin: 12mm;
+}
+
+.print-portrait {
+  page: report-portrait;
+}
+
 @media print {
   header,
   nav,
@@ -172,14 +182,17 @@
      there's no viewport to scroll, so let the table run to its full size
      instead of clipping at whatever height the screen version used. */
   .print-landscape .overflow-x-auto,
-  .print-landscape .overflow-auto {
+  .print-landscape .overflow-auto,
+  .print-portrait .overflow-x-auto,
+  .print-portrait .overflow-auto {
     overflow: visible !important;
     max-height: none !important;
   }
 
   /* position: sticky has no meaning once content isn't scrolling, and left
      unset it can pin a header over table rows in some print engines. */
-  .print-landscape .sticky {
+  .print-landscape .sticky,
+  .print-portrait .sticky {
     position: static !important;
   }
 
@@ -190,5 +203,11 @@
      of this, so the user can tune further from there. */
   .print-landscape {
     zoom: 45%;
+  }
+
+  /* Presença's table is narrow (date plus one column per class) and long (a row per
+     Sunday), so upright it can be printed much larger. */
+  .print-portrait {
+    zoom: 80%;
   }
 }

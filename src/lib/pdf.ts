@@ -56,11 +56,13 @@ export async function htmlToPdf(html: string, origin: string): Promise<Uint8Arra
     // Relative asset URLs resolve against the app, not about:blank. printBackground also
     // prints the page's cream background, which the print dialog leaves white.
     let head = `<base href="${origin}/"><style>html, body { background: #fff !important; }</style>`;
-    // The tables opt into landscape through a named page (globals.css). Switching between
-    // named and unnamed pages forces a page break, which left a blank last page. Here the
-    // whole document is the report, so landscape can be the default page instead.
-    if (html.includes("print-landscape")) {
-      head += `<style>@page { size: A4 landscape; margin: 12mm; } .print-landscape { page: auto !important; }</style>`;
+    // The tables pick their orientation through a named page (globals.css). Switching
+    // between named and unnamed pages forces a page break, which left a blank last page.
+    // Here the whole document is the report, so its orientation can be the default page.
+    for (const orientation of ["landscape", "portrait"]) {
+      if (html.includes(`print-${orientation}`)) {
+        head += `<style>@page { size: A4 ${orientation}; margin: 12mm; } .print-${orientation} { page: auto !important; }</style>`;
+      }
     }
     const withBase = html.replace(/<head([^>]*)>/i, `<head$1>${head}`);
     await page.setContent(withBase, { waitUntil: "load", timeout: 30_000 });
