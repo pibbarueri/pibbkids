@@ -2,11 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-
-function semesterLabel(semester: string) {
-  const [year, half] = semester.split("-");
-  return `${half}º semestre ${year}`;
-}
+import { semesterLabel } from "@/lib/semester-label";
 
 export function SemesterSelect({ value, options }: { value: string; options: string[] }) {
   const router = useRouter();

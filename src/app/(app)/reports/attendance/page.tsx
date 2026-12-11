@@ -1,7 +1,10 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { canViewAttendanceOverview } from "@/lib/permissions";
+import { canViewAttendanceOverview, canViewChildReport } from "@/lib/permissions";
+import { semesterOptionsSince } from "@/lib/child-report";
+import { reportableChildren } from "@/lib/report-children";
+import { GenerateReportsDialog } from "./generate-reports-dialog";
 import { sortClasses } from "@/lib/classes";
 import { AttendanceReportTabs } from "./attendance-report-tabs";
 import { dayKey } from "@/lib/dates";
@@ -31,7 +34,8 @@ export default async function AttendanceReportPage() {
   const end = semester === 1 ? new Date(year, 5, 30) : new Date(year, 11, 31);
   const sundays = sundaysInRange(start, end);
 
-  const [attendance, classes, visitors] = await Promise.all([
+  const canExportChildren = canViewChildReport(session.user.role);
+  const [attendance, classes, visitors, childList, firstAttendance] = await Promise.all([
     prisma.attendance.findMany({
       where: { date: { gte: start, lte: end }, present: true },
       select: { date: true, type: true, child: { select: { classGroupId: true } } },
@@ -44,10 +48,19 @@ export default async function AttendanceReportPage() {
       where: { createdAt: { gte: start, lt: new Date(end.getTime() + 86_400_000) } },
       select: { createdAt: true, type: true, classGroupId: true },
     }),
+    canExportChildren ? reportableChildren(session.user) : [],
+    prisma.attendance.findFirst({ where: { present: true }, orderBy: { date: "asc" }, select: { date: true } }),
   ]);
 
   return (
-    <div className="p-4 print-landscape">
+    <div className="p-4 print-landscape space-y-4">
+      {canExportChildren && (
+        <GenerateReportsDialog
+          childList={childList.map((c) => ({ id: c.id, name: c.name, classGroupId: c.classGroupId, className: c.className }))}
+          classes={sortClasses(classes).filter((c) => childList.some((child) => child.classGroupId === c.id))}
+          semesters={semesterOptionsSince(firstAttendance?.date ?? new Date())}
+        />
+      )}
       <AttendanceReportTabs
         attendance={attendance.map((a) => ({ date: a.date.toISOString(), type: a.type, classGroupId: a.child.classGroupId }))}
         visitors={visitors.map((v) => ({ day: dayKey(v.createdAt), type: v.type, classGroupId: v.classGroupId }))}

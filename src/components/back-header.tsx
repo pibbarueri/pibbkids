@@ -21,6 +21,7 @@ const PAGE_TITLES: [string, string][] = [
   ["/volunteers", "Voluntários"],
   ["/reports/visitors", "Visitantes"],
   ["/reports/journals", "Revistas"],
+  ["/reports/attendance/children", "Relatórios das crianças"],
   ["/reports/attendance", "Presença"],
   ["/reports", "Relatórios"],
   ["/curriculum/overview", "Visão semestral"],
@@ -62,6 +63,8 @@ export function BackHeader({
   // rather than to the screen they used to hang off. Same for the report pages under /reports.
   const target = pathname.startsWith("/reports/visitors/")
     ? "/reports/visitors"
+    : pathname === "/reports/attendance/children"
+      ? "/reports/attendance"
     : /^\/children\/[^/]+\/report$/.test(pathname)
       ? "/children"
       : pathname === "/curriculum/overview" ||
