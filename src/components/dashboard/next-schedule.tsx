@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { cn } from "@/lib/utils";
 
 const SLOT_LABELS: Record<string, string> = {
   COORDINATOR: "Coordenação",
@@ -15,8 +14,6 @@ const ROLE_LABELS: Record<string, string> = {
   ASSISTANT: "Auxiliar",
 };
 
-const TIME_SLOT_LABELS: Record<string, string> = { EBD: "EBD", CULTO: "Culto" };
-
 type Slot = {
   id: string;
   slotType: string;
@@ -26,53 +23,79 @@ type Slot = {
   classGroup: { name: string } | null;
 };
 
-function slotDescription(slot: Slot) {
-  if (slot.classGroup) {
+/** One entry per place and function, so serving in both EBD and Culto shows up once. */
+function groupByAssignment(slots: Slot[]) {
+  const byAssignment = new Map<string, { place: string; role: string | null; times: Set<string> }>();
+  for (const slot of slots) {
+    const place = slot.classGroup?.name ?? SLOT_LABELS[slot.slotType] ?? slot.slotType;
     const role = slot.role ? ROLE_LABELS[slot.role] : null;
-    return role ? `${role} - ${slot.classGroup.name}` : slot.classGroup.name;
+    const key = `${place}|${role}`;
+    const entry = byAssignment.get(key) ?? { place, role, times: new Set<string>() };
+    if (slot.timeSlot) entry.times.add(slot.timeSlot);
+    byAssignment.set(key, entry);
   }
-  return SLOT_LABELS[slot.slotType] ?? slot.slotType;
+  return [...byAssignment.entries()]
+    .map(([key, { place, role, times }]) => {
+      const ebd = times.has("EBD") || times.has("AMBOS");
+      const culto = times.has("CULTO") || times.has("AMBOS");
+      // Sala Plus has no time slot, so no period and last in the list.
+      const period = ebd && culto ? "EBD e Culto" : ebd ? "EBD" : culto ? "Culto" : null;
+      return { key, place, role, period, order: ebd ? 0 : culto ? 1 : 2 };
+    })
+    .sort((a, b) => a.order - b.order);
 }
 
-/** The volunteer's next day on the schedule. `thisWeek` paints it orange so it isn't missed. */
+/** The volunteer's next day on the schedule. `thisWeek` makes it orange and large so it isn't missed. */
 export function NextSchedule({ date, slots, thisWeek }: { date: string; slots: Slot[]; thisWeek: boolean }) {
-  const muted = thisWeek ? "text-primary-foreground" : "text-muted-foreground";
   const label = new Date(date).toLocaleDateString("pt-BR", {
     day: "2-digit",
     month: "long",
     timeZone: "UTC",
   });
+  const assignments = groupByAssignment(slots);
+  const href = `/schedule?date=${date}`;
 
-  // Group by time slot (EBD/Culto) instead of class — Sala Plus has no time slot, gets its own bucket.
-  const byGroup = new Map<string, Slot[]>();
-  for (const slot of slots) {
-    const key = slot.timeSlot ? TIME_SLOT_LABELS[slot.timeSlot] : SLOT_LABELS[slot.slotType] ?? slot.slotType;
-    if (!byGroup.has(key)) byGroup.set(key, []);
-    byGroup.get(key)!.push(slot);
+  if (thisWeek) {
+    return (
+      // Softer than --primary, and as light as it can go: white text on it is at 3:1, the
+      // minimum for large bold text.
+      <div className="rounded-lg p-4 space-y-4 bg-[oklch(0.68_0.16_42)] text-white">
+        <div className="flex items-start justify-between gap-2">
+          <div>
+            <p className="font-semibold">Próxima escala</p>
+            <p className="text-3xl font-bold leading-tight">{label}</p>
+          </div>
+          <Link href={href} aria-label="Ver escala" className="transition-transform active:scale-90">
+            <ChevronRight className="h-5 w-5" />
+          </Link>
+        </div>
+        {assignments.map((a) => (
+          <div key={a.key} className="space-y-1.5 border-t border-white/40 pt-3">
+            {a.period && (
+              <span className="inline-block rounded-full bg-white px-3 py-1 text-sm font-bold text-orange-800">{a.period}</span>
+            )}
+            <p className="text-xl font-bold leading-tight wrap-anywhere">
+              {a.place}
+              {a.role && ` · ${a.role}`}
+            </p>
+          </div>
+        ))}
+      </div>
+    );
   }
-  const order = ["EBD", "Culto"];
-  const groups = [...byGroup.entries()].sort(
-    (a, b) => (order.includes(a[0]) ? order.indexOf(a[0]) : order.length) - (order.includes(b[0]) ? order.indexOf(b[0]) : order.length)
-  );
 
   return (
-    <div className={cn("border rounded-lg p-4 space-y-3", thisWeek ? "border-primary bg-primary text-primary-foreground" : "bg-background")}>
+    <div className="border rounded-lg p-4 space-y-3 bg-background">
       <div className="flex items-center justify-between">
         <p className="font-medium text-sm">Próxima escala: {label}</p>
-        <Link
-          href={`/schedule?date=${date}`}
-          aria-label="Ver escala"
-          className={cn("transition-transform active:scale-90", muted, !thisWeek && "hover:text-foreground")}
-        >
+        <Link href={href} aria-label="Ver escala" className="text-muted-foreground hover:text-foreground transition-transform active:scale-90">
           <ChevronRight className="h-4 w-4" />
         </Link>
       </div>
-      {groups.map(([group, groupSlots]) => (
-        <div key={group} className="text-sm space-y-1">
-          <p className={cn("text-xs uppercase tracking-wide", muted)}>{group}</p>
-          {groupSlots.map((slot) => (
-            <p key={slot.id}>{slotDescription(slot)}</p>
-          ))}
+      {assignments.map((a) => (
+        <div key={a.key} className="text-sm space-y-1">
+          {a.period && <p className="text-xs text-muted-foreground uppercase tracking-wide">{a.period}</p>}
+          <p>{a.role ? `${a.role} - ${a.place}` : a.place}</p>
         </div>
       ))}
     </div>
