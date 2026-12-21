@@ -133,6 +133,10 @@ não a um instante. `src/lib/dates.ts` é a fonte única: `today()`, `nextSunday
 nasceu disso: o mesmo domingo gravado em dois instantes diferentes (meia-noite UTC pelo import,
 meia-noite local pelo app), e o filtro de igualdade pegava só um dos conjuntos.
 
+Semestre letivo vem só de `src/lib/semester.ts`: fevereiro a junho e agosto a 17 de dezembro.
+Nas férias, presença e relatórios usam `currentSemester()` (o que acabou); Escalas e Aulas usam
+`planningSemester()` (o que vai começar).
+
 ### Categorias de material
 
 `material_categories` é tabela de lookup, não enum. Adicionar categoria é `INSERT` — sem

@@ -1,11 +1,9 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
-import { today } from "@/lib/dates";
 import { canViewChildReport } from "@/lib/permissions";
-import { isSemester, semesterOf } from "@/lib/child-report";
 import { loadChildReports } from "@/lib/child-report-data";
 import { reportableChildren } from "@/lib/report-children";
-import { semesterLabel } from "@/lib/semester-label";
+import { currentSemester, isSemester, semesterLabel } from "@/lib/semester";
 import { ExportPdfButton } from "@/components/reports/export-pdf-button";
 import { HALF_PAGE_REPORT_CSS, ChildReport } from "@/components/reports/child-report";
 
@@ -24,7 +22,7 @@ export default async function ChildReportsPage({
   if (!canViewChildReport(session.user.role)) redirect("/dashboard");
 
   const { semester: requested, ids } = await searchParams;
-  const semester = isSemester(requested) ? requested : semesterOf(today());
+  const semester = isSemester(requested) ? requested : currentSemester();
   const wanted = ids ? new Set(ids.split(",")) : null;
   const children = (await reportableChildren(session.user)).filter((c) => !wanted || wanted.has(c.id));
   const reports = await loadChildReports(children, semester);

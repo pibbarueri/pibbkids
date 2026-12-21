@@ -52,10 +52,9 @@ export function ChildReport({
   const { child, days, blockCount, total, present, percent, perDay } = data;
   const [semYear, semHalf] = data.semester.split("-");
   // On paper the whole semester goes on one page (or half sheet): more lessons, more
-  // columns. 52 is the worst case (26 Sundays, EBD and Culto). A day card spans `perDay`
+  // columns. 44 is the worst case (22 Sundays, EBD and Culto). A day card spans `perDay`
   // columns. The half sheet is about 70% as wide and holds six rows of days: three
-  // Sundays per row up to 18, four beyond (a full semester has 21 or 22, January and July
-  // have no lessons).
+  // Sundays per row up to 18, four beyond (a full semester has up to 22, see lib/semester.ts).
   const blockColumns =
     paper === "half"
       ? perDay === 1 || days.length <= 18 ? 6 : 8

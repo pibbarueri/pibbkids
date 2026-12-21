@@ -1,9 +1,8 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { today } from "@/lib/dates";
 import { canManage, canViewChildReport } from "@/lib/permissions";
-import { isSemester, semesterOf, semesterOptionsSince } from "@/lib/child-report";
+import { currentSemester, isSemester, semesterOptionsSince } from "@/lib/semester";
 import { loadChildReports } from "@/lib/child-report-data";
 import { reportableChildren } from "@/lib/report-children";
 import { sortClasses } from "@/lib/classes";
@@ -24,7 +23,7 @@ export default async function AttendanceRankingPage({
   if (!canViewChildReport(session.user.role)) redirect("/dashboard");
 
   const { semester: requested } = await searchParams;
-  const semester = isSemester(requested) ? requested : semesterOf(today());
+  const semester = isSemester(requested) ? requested : currentSemester();
   const [children, firstAttendance] = await Promise.all([
     reportableChildren(session.user),
     prisma.attendance.findFirst({ where: { present: true }, orderBy: { date: "asc" }, select: { date: true } }),
