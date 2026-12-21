@@ -2,10 +2,10 @@ import { notFound, redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { cn } from "@/lib/utils";
-import { today } from "@/lib/dates";
 import { canManage } from "@/lib/permissions";
 import { getTeacherRoomIds } from "@/lib/class-journal";
-import { canAccessChildReport, isSemester, semesterOf, semesterOptionsSince } from "@/lib/child-report";
+import { canAccessChildReport } from "@/lib/child-report";
+import { currentSemester, isSemester, semesterOptionsSince } from "@/lib/semester";
 import { loadChildReports } from "@/lib/child-report-data";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -46,7 +46,7 @@ export default async function ChildReportPage({
   const nextId = position >= 0 && position < classmates.length - 1 ? classmates[position + 1].id : null;
 
   const { semester: requested } = await searchParams;
-  const semester = isSemester(requested) ? requested : semesterOf(today());
+  const semester = isSemester(requested) ? requested : currentSemester();
 
   // Semester picker goes back to the child's first attendance (or registration, if none).
   const firstAttendance = await prisma.attendance.findFirst({

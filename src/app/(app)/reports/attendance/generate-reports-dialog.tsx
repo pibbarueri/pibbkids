@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ClassFilterChips } from "@/components/reports/class-filter-chips";
-import { semesterLabel } from "@/lib/semester-label";
+import { semesterLabel } from "@/lib/semester";
 import { normalize } from "@/lib/text";
 
 type Child = { id: string; name: string; classGroupId: string | null; className: string | null };

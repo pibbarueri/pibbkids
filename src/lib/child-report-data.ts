@@ -1,7 +1,7 @@
 import { Frequency } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { today } from "@/lib/dates";
-import { semesterRange } from "@/lib/child-report";
+import { semesterRange } from "@/lib/semester";
 
 export type ReportChild = {
   id: string;

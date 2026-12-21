@@ -2,41 +2,26 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { canViewAttendanceOverview, canViewChildReport } from "@/lib/permissions";
-import { semesterOptionsSince } from "@/lib/child-report";
 import { reportableChildren } from "@/lib/report-children";
 import { GenerateReportsDialog } from "./generate-reports-dialog";
 import { sortClasses } from "@/lib/classes";
 import { AttendanceReportTabs } from "./attendance-report-tabs";
-import { dayKey } from "@/lib/dates";
+import { dayKey, sundaysBetween } from "@/lib/dates";
+import { currentSemester, semesterLabel, semesterRange, semesterOptionsSince } from "@/lib/semester";
 import Link from "next/link";
 import { Trophy } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ExportPdfButton } from "@/components/reports/export-pdf-button";
 
-function sundaysInRange(start: Date, end: Date): Date[] {
-  const sundays: Date[] = [];
-  const date = new Date(start);
-  while (date.getDay() !== 0) date.setDate(date.getDate() + 1);
-  while (date <= end) {
-    sundays.push(new Date(date));
-    date.setDate(date.getDate() + 7);
-  }
-  return sundays;
-}
-
 export default async function AttendanceReportPage() {
   const session = await auth();
   if (!session) redirect("/login");
   if (!canViewAttendanceOverview(session.user.role)) redirect("/dashboard");
 
-  const now = new Date();
-  const year = now.getFullYear();
-  const semester = now.getMonth() < 6 ? 1 : 2;
-  // January and July are vacation months with no lessons, so the tables start in February and August.
-  const start = semester === 1 ? new Date(year, 1, 1) : new Date(year, 7, 1);
-  const end = semester === 1 ? new Date(year, 5, 30) : new Date(year, 11, 31);
-  const sundays = sundaysInRange(start, end);
+  const semester = currentSemester();
+  const { start, end } = semesterRange(semester);
+  const sundays = sundaysBetween(start, end);
 
   const canExportChildren = canViewChildReport(session.user.role);
   const [attendance, classes, visitors, childList, firstAttendance] = await Promise.all([
@@ -76,7 +61,7 @@ export default async function AttendanceReportPage() {
         visitors={visitors.map((v) => ({ day: dayKey(v.createdAt), type: v.type, classGroupId: v.classGroupId }))}
         classes={sortClasses(classes)}
         sundays={sundays.map((d) => d.toISOString())}
-        semesterLabel={`${semester}º semestre ${year}`}
+        semesterLabel={semesterLabel(semester)}
       />
       <ExportPdfButton fileName="Presença" />
     </div>

@@ -4,7 +4,8 @@ import { prisma } from "@/lib/prisma";
 import { canViewSemesterOverview } from "@/lib/permissions";
 import { sortClasses } from "@/lib/classes";
 import { OverviewClient } from "./overview-client";
-import { sundaysBetween, today as getToday, utcDate } from "@/lib/dates";
+import { sundaysBetween } from "@/lib/dates";
+import { planningSemester, semesterLabel, semesterRange } from "@/lib/semester";
 import { ExportPdfButton } from "@/components/reports/export-pdf-button";
 
 export default async function ScheduleOverviewPage() {
@@ -13,12 +14,8 @@ export default async function ScheduleOverviewPage() {
   const role = session.user.role;
   if (!canViewSemesterOverview(role)) redirect("/dashboard");
 
-  const now = getToday();
-  const year = now.getUTCFullYear();
-  const semester = now.getUTCMonth() < 6 ? 1 : 2;
-  // January and July are vacation months with no lessons, so the tables start in February and August.
-  const start = semester === 1 ? utcDate(year, 1, 1) : utcDate(year, 7, 1);
-  const end = semester === 1 ? utcDate(year, 5, 30) : utcDate(year, 11, 31);
+  const semester = planningSemester();
+  const { start, end } = semesterRange(semester);
   const sundays = sundaysBetween(start, end);
 
   const [slots, classes] = await Promise.all([
@@ -38,7 +35,7 @@ export default async function ScheduleOverviewPage() {
   return (
     <div className="p-4 space-y-4 print-landscape">
       <OverviewClient
-        subtitle={`${semester}º semestre ${year}`}
+        subtitle={semesterLabel(semester)}
         slots={slots.map((s) => ({ ...s, date: s.date.toISOString() }))}
         classes={sortClasses(classes)}
         sundays={sundays.map((d) => d.toISOString())}
