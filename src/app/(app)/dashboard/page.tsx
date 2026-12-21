@@ -4,12 +4,13 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { AlertTriangle } from "lucide-react";
 import { EventsCalendar } from "@/components/dashboard/events-calendar";
-import { NextSundaySchedule } from "@/components/dashboard/next-sunday-schedule";
+import { NextSchedule } from "@/components/dashboard/next-schedule";
+import { UpcomingEvents } from "@/components/dashboard/upcoming-events";
 import { BirthdaysSection } from "@/components/dashboard/birthdays-section";
 import { computeUpcomingBirthdays } from "@/lib/birthdays";
 import { canManage } from "@/lib/permissions";
 import { parseAppSettings, resolveLayout } from "@/lib/navigation";
-import { addDays, nextSunday as getNextSunday, today as getToday } from "@/lib/dates";
+import { addDays, nextSunday, today as getToday, utcDate } from "@/lib/dates";
 import { getNotificationDots, lowStockSnackWhere } from "@/lib/notifications";
 
 // Tailwind can't generate a class from an interpolated string, so map them explicitly.
@@ -25,11 +26,13 @@ export default async function DashboardPage() {
   if (!session) redirect("/login");
   const role = session.user.role;
 
-  const nextSunday = getNextSunday();
   const isManager = canManage(role);
 
   const today = getToday();
   const in30Days = addDays(today, 30);
+  // Up to June 30 or December 31 rather than the last lesson (lib/semester.ts), so someone
+  // scheduled for a special Sunday on vacation still sees it.
+  const semesterEnd = today.getUTCMonth() < 6 ? utcDate(today.getUTCFullYear(), 5, 30) : utcDate(today.getUTCFullYear(), 11, 31);
 
   const [hasApoioGeral, events, scheduleSlots, upcomingEvents30d, birthdayChildren, birthdayVolunteers, lowSnacks] = await Promise.all([
     prisma.volunteerFunction.findFirst({
@@ -41,9 +44,8 @@ export default async function DashboardPage() {
       select: { id: true, title: true, date: true, endDate: true, description: true },
     }),
     prisma.scheduleSlot.findMany({
-      // date is a DATE column now, so plain equality matches the whole Sunday.
-      where: { date: nextSunday, userId: session.user.id },
-      orderBy: { slotType: "asc" },
+      where: { date: { gte: today, lte: semesterEnd }, userId: session.user.id },
+      orderBy: [{ date: "asc" }, { slotType: "asc" }],
       include: {
         user: { select: { name: true } },
         classGroup: { select: { name: true } },
@@ -63,6 +65,9 @@ export default async function DashboardPage() {
       ? prisma.snack.findMany({ where: lowStockSnackWhere(), select: { description: true, quantity: true, unit: true } })
       : Promise.resolve([]),
   ]);
+
+  const nextDate = scheduleSlots[0]?.date;
+  const nextSlots = scheduleSlots.filter((s) => s.date.getTime() === nextDate?.getTime());
 
   const settingsRow = await prisma.userSettings.findUnique({ where: { userId: session.user.id } });
   const { dashboard: shortcuts, columns } = resolveLayout(
@@ -115,11 +120,20 @@ export default async function DashboardPage() {
         </div>
       )}
 
-      <NextSundaySchedule
-        date={nextSunday.toISOString()}
-        slots={scheduleSlots}
-        events={upcomingEvents30d.map((e) => ({ ...e, date: e.date.toISOString(), endDate: e.endDate?.toISOString() ?? null }))}
-      />
+      {nextDate && (
+        <NextSchedule
+          date={nextDate.toISOString()}
+          slots={nextSlots}
+          // The week runs Monday to Sunday, so it ends on the coming Sunday (or today).
+          thisWeek={nextDate <= nextSunday(today)}
+        />
+      )}
+
+      {upcomingEvents30d.length > 0 && (
+        <UpcomingEvents
+          events={upcomingEvents30d.map((e) => ({ ...e, date: e.date.toISOString(), endDate: e.endDate?.toISOString() ?? null }))}
+        />
+      )}
 
       <EventsCalendar
         events={events.map((e) => ({ ...e, date: e.date.toISOString(), endDate: e.endDate?.toISOString() ?? null }))}
