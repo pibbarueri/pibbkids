@@ -231,6 +231,11 @@ como host, e se ele estiver errado o domínio redireciona pra outro endereço. T
 troca ali e na env var da Vercel. Os outros valores não são lidos no build; as funções pegam
 os reais da Vercel em runtime.
 
+O plano Free da Supabase pausa o projeto depois de 7 dias com pouca atividade no banco. Pra
+evitar isso, o schedule `keep-supabase-active` (`vercel.json`) chama `GET /api/classes` a cada
+4 horas, porque essa rota é pública e consulta o banco. Se ela passar a exigir login ou ganhar
+cache, aponte o schedule pra outra rota.
+
 Migrations em produção:
 
 - `npm run migration:status` — read-only, mostra o que está pendente. **Rodar sempre antes.**
